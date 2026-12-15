@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="theme-color" content="#23282d">
+	<title>LV Fantasy</title>
+	<meta name="description" content="Liga fantasy de la LIGA VASCA CADETE MASCULINA: resultados, clasificación, jugadores y quinteto fantasy con datos reales de basketbasko.com.">
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%234e9f26'/%3E%3Cpath d='M2 32h60M32 2v60M12 12c12 10 12 30 0 40M52 12c-12 10-12 30 0 40' stroke='%230b1324' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+	<header class="site-header">
+		<div class="wrap header-inner">
+			<a class="brand" href="#jornada">
+				<span class="brand-ball" aria-hidden="true"></span>
+				<span class="brand-text">
+					<strong>LV FANTASY</strong>
+					<small>Liga Vasca Cadete Masculina · Euskadi</small>
+				</span>
+			</a>
+			<nav class="tabs" aria-label="Secciones">
+				<button class="tab" data-tab="jornada" title="Jornada">
+					<span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14h3M13.5 14h3"/></svg></span>
+					<span class="tab-label">Jornada</span>
+				</button>
+				<button class="tab" data-tab="live" title="LIVE">
+					<span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M7.7 7.7a6.1 6.1 0 0 0 0 8.6M16.3 7.7a6.1 6.1 0 0 1 0 8.6M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></span>
+					<span class="tab-label">LIVE</span>
+				</button>
+				<button class="tab tab-center" data-tab="quinteto" aria-label="Tu quinteto" title="Tu quinteto">
+					<span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.9c2.8 3.4 2.8 8.8 0 12.2M18.4 5.9c-2.8 3.4-2.8 8.8 0 12.2"/></svg></span>
+					<span class="tab-label">Tu quinteto</span>
+					<span class="tab-badge" id="squadCount">0/5</span>
+				</button>
+				<button class="tab" data-tab="clasificacion" title="Clasificación">
+					<span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span>
+					<span class="tab-label">Clasificación</span>
+				</button>
+				<button class="tab" data-tab="jugadores" title="Jugadores">
+					<span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16.5 5.5a3 3 0 0 1 0 5.6M18 14.5a5.5 5.5 0 0 1 3 5"/></svg></span>
+					<span class="tab-label">Jugadores</span>
+				</button>
+				<button class="tab" data-tab="liga" title="Liga">
+					<span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 5.5H4v1.8A3.2 3.2 0 0 0 7.2 10.5M17 5.5h3v1.8a3.2 3.2 0 0 1-3.2 3.2M12 13v3.5M8.5 20h7M10 16.5h4l.7 3.5h-5.4z"/></svg></span>
+					<span class="tab-label">Liga</span>
+				</button>
+			</nav>
+			<div class="account" id="account"></div>
+		</div>
+	</header>
+
+	<main id="view" class="wrap" aria-live="polite"></main>
+
+	<footer class="site-footer">
+		<div class="wrap footer-inner">
+			<p>Datos reales de la <strong>LIGA VASCA CADETE MASCULINA</strong> · Federación Vasca de Baloncesto.</p>
+			<p class="muted">Fuente: <a href="https://basketbasko.com/es/group/?id=2879" target="_blank" rel="noopener">basketbasko.com</a> · Actualizado <span id="updatedAt">—</span></p>
+		</div>
+	</footer>
+
+	<div class="modal" id="playerModal" aria-hidden="true">
+		<div class="modal-backdrop" data-close></div>
+		<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalName">
+			<button class="modal-close" data-close aria-label="Cerrar">&times;</button>
+			<div id="modalBody"></div>
+		</div>
+	</div>
+
+	<div class="toast" id="toast" role="status"></div>
+
+	<script src="assets/js/league-fallback.js"></script>
+	<script src="assets/js/app.js"></script>
+</body>
+</html>

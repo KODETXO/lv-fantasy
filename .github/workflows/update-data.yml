@@ -1,0 +1,130 @@
+name: Actualizar datos de la liga
+
+on:
+  schedule:
+    # De viernes a domingo (días de partido) se comprueba cada 15 minutos
+    # entre las 06:00 y las 22:00 UTC, para publicar cada resultado en cuanto
+    # la federación lo da por finalizado. GitHub no admite zonas horarias.
+    - cron: "*/15 6-22 * * 5,6,0"
+    # El resto de horas y de lunes a jueves, una vez al día para recoger
+    # aplazamientos y cambios de clasificación.
+    - cron: "0 0,23 * * 5,6,0"
+    - cron: "0 6 * * 1-4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-league-data
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Recuperar la caché de actas
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: league-cache-${{ github.run_id }}
+          restore-keys: |
+            league-cache-
+
+      - name: Regenerar la instantánea
+        run: |
+          mkdir -p .cache
+          # Las estadísticas de los partidos ya jugados no cambian: se conservan.
+          # Calendario, clasificación y marcadores se refrescan siempre.
+          find .cache -maxdepth 1 -type f \
+            \( -name 'jornada_cat.html' -o -name 'clasif_*.html' -o -name 'cal_*.html' \) -delete
+          python3 scripts/scrape.py
+
+      - name: Comprobar que la instantánea no está vacía
+        run: |
+          python3 - <<'PY'
+          import json
+
+          with open("data/league.json", encoding="utf-8") as fh:
+              data = json.load(fh)
+          assert data.get("meta", {}).get("nextRound"), "falta nextRound"
+          assert data.get("games"), "la instantánea no tiene partidos"
+          assert data.get("players"), "la instantánea no tiene jugadores"
+          print(f"OK: {len(data['games'])} partidos, {len(data['players'])} jugadores")
+          PY
+
+      - name: Decidir si hay algún resultado nuevo
+        id: gate
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          with open("data/league.json", encoding="utf-8") as fh:
+              new = json.load(fh)
+          old = json.loads(subprocess.check_output(["git", "show", "HEAD:data/league.json"], text=True))
+
+          def results(doc):
+              return {
+                  g["id"]: (g.get("round"), g.get("played"), g.get("homeScore"), g.get("awayScore"))
+                  for g in doc.get("games", [])
+              }
+
+          def schedule(doc):
+              return {
+                  g["id"]: (
+                      g.get("round"), g.get("date"), g.get("time"),
+                      g.get("venue"), bool(g.get("postponed")),
+                  )
+                  for g in doc.get("games", [])
+                  if not g.get("played")
+              }
+
+          before, after = results(old), results(new)
+          # Un partido "acaba" cuando pasa a jugado o cuando cambia su marcador.
+          finished = [
+              gid for gid, (rnd, played, home, away) in after.items()
+              if played and (
+                  gid not in before
+                  or not before[gid][1]
+                  or before[gid][2:] != (home, away)
+              )
+          ]
+          # La fecha, la hora y el campo de los próximos partidos también se publican.
+          rescheduled = schedule(old) != schedule(new)
+
+          if not finished and not rescheduled:
+              print("Ningún partido nuevo ha terminado ni hay cambios de horario; no hay nada que publicar.")
+              sys.exit(0)
+
+          if finished:
+              rounds = sorted({after[gid][0] for gid in finished})
+              print(f"{len(finished)} partido(s) terminado(s) en la J{','.join(map(str, rounds))}: se publica.")
+              for gid in finished:
+                  rnd, _, home, away = after[gid]
+                  print(f"  J{rnd} {gid}: {home}-{away}")
+          if rescheduled:
+              print("Cambios de fecha, hora o campo en los próximos partidos: se publica.")
+          open(".deploy", "w", encoding="utf-8").write("1")
+          PY
+
+      - name: Commit y push
+        run: |
+          if [ ! -f .deploy ]; then
+            echo "Nada que publicar."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/league.json assets/logos assets/js/league-fallback.js
+          git commit -m "Actualiza datos de la jornada ($(date -u +%Y-%m-%d))"
+          git push

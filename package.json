@@ -1,0 +1,20 @@
+{
+  "name": "lv-fantasy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fantasy de la LIGA VASCA CADETE MASCULINA con cuentas y equipos guardados.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.2"
+  }
+}
